@@ -1,3 +1,5 @@
+# To publish this book to khedra.trueblocks.io, see DEPLOY.md in this folder.
+
 [book]
     authors = ["TrueBlocks, LLC"]
     language = "en"

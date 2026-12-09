@@ -14,7 +14,3 @@ serve:
 
 clean:
 	@rm -fR book
-
-deploy:
-	@make clean && touch ${SRC_MD} && make book && cd book && scp -pr * "docs@khedra.trueblocks.io:/var/www/khedra.trueblocks.io/html/"
-
