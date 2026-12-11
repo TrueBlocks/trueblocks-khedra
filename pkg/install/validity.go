@@ -64,11 +64,10 @@ func checkMainnetAccessible(rpcUrl string) bool {
 	return accessible
 }
 
-// Configured returns true only if a config file exists AND contains a mainnet
-// configuration with a reachable RPC endpoint that returns chainId == 1.
-// Mainnet may be disabled for processing but its RPC must always be accessible.
-// Deep RPC reachability probing is performed here but cached for performance;
-// this determines whether to present the installation wizard.
+// Configured returns true if a config file exists, parses, and has a mainnet
+// chain with an RPC and a chainId. It does not contact the RPC: a configured
+// node that is not reachable yet (at boot, say) is still configured, and the
+// daemon must use its config, never the defaults.
 func Configured() bool {
 	fn := types.GetConfigFnNoCreate()
 	if !coreFile.FileExists(fn) {
@@ -93,11 +92,6 @@ func Configured() bool {
 			return false
 		}
 
-		// Verify mainnet RPC is reachable and returns chainId == 1 (with caching)
-		if !checkMainnetAccessible(main.RPCs[0]) {
-			return false
-		}
-
 		if main.ChainID == 0 {
 			logger.Info("mainnet chainId zero", "cfgFile", fn, "chain", main, "rawLen", len(b))
 			return false
@@ -106,4 +100,28 @@ func Configured() bool {
 	}
 	logger.Info("no suitable mainnet chain found", "file", fn, "chains", len(cfg.Chains))
 	return false
+}
+
+// ConfiguredAndReachable returns true if Configured and the mainnet RPC answers
+// with chainId 1 (cached for 30 seconds). It decides whether the setup page
+// shows the wizard, so a user can fix an RPC that does not answer.
+func ConfiguredAndReachable() bool {
+	if !Configured() {
+		return false
+	}
+	rpcURL, ok := mainnetRPC()
+	return ok && checkMainnetAccessible(rpcURL)
+}
+
+// mainnetRPC returns the first mainnet RPC in the config file.
+func mainnetRPC() (string, bool) {
+	cfg := types.NewConfig()
+	if err := yamlv2.Unmarshal([]byte(coreFile.AsciiFileToString(types.GetConfigFnNoCreate())), &cfg); err != nil {
+		return "", false
+	}
+	main, ok := cfg.Chains["mainnet"]
+	if !ok || len(main.RPCs) == 0 {
+		return "", false
+	}
+	return main.RPCs[0], true
 }

@@ -69,7 +69,7 @@ func (k *KhedraApp) addHandlers() error {
 	// ----------------------------------------------------------------------------------
 	// Install state handler
 	k.controlSvc.AddHandler("/install/state", func(w http.ResponseWriter, r *http.Request) {
-		install.Handler(installSession, k.config.Version(), install.Configured())(w, r)
+		install.Handler(installSession, k.config.Version(), install.ConfiguredAndReachable())(w, r)
 	})
 
 	// ----------------------------------------------------------------------------------
@@ -584,7 +584,7 @@ func (k *KhedraApp) addHandlers() error {
 	// ----------------------------------------------------------------------------------
 	// SetRootHandler
 	k.controlSvc.SetRootHandler(func(w http.ResponseWriter, r *http.Request) {
-		configured := install.Configured()
+		configured := install.ConfiguredAndReachable()
 
 		// Determine persistent embed preference: query param overrides and sets cookie; cookie persists.
 		const embedCookieName = "KHEDRA_EMBED"
