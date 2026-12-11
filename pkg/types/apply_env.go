@@ -34,9 +34,10 @@ const (
 
 const (
 	// Chain Keys
-	ChainKeyRPCs    = "rpcs"
-	ChainKeyEnabled = "enabled"
-	ChainKeyChainID = "chainid"
+	ChainKeyRPCs      = "rpcs"
+	ChainKeyEnabled   = "enabled"
+	ChainKeyChainID   = "chainid"
+	ChainKeyBatchSize = "batchsize"
 
 	// Service Keys
 	ServiceKeyEnabled   = "enabled"
@@ -107,6 +108,14 @@ func applyEnv(keys []string, receiver *Config) error {
 				return err
 			}
 			chain.ChainID = chainId
+			return nil
+		},
+		ChainKeyBatchSize: func(chain *Chain, value string) error {
+			batchSize, err := strconv.Atoi(value)
+			if err := validateValueParsing(ChainKeyBatchSize, err); err != nil {
+				return err
+			}
+			chain.BatchSize = &batchSize
 			return nil
 		},
 	}

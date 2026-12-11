@@ -60,6 +60,11 @@ func (sf *ServiceFactory) createScraperService(svc types.Service) *services.Scra
 		sf.config.Services["scraper"].Sleep,
 		sf.config.Services["scraper"].BatchSize,
 	)
+	for _, chain := range chains {
+		if ch, ok := sf.config.Chains[chain]; ok && ch.BatchSize != nil {
+			scraperSvc.SetChainBlockCnt(chain, *ch.BatchSize)
+		}
+	}
 	if !svc.Enabled {
 		scraperSvc.Pause()
 	}

@@ -9,6 +9,8 @@ type Chain struct {
 	RPCs    []string `koanf:"rpcs" yaml:"rpcs" json:"rpcs,omitempty" validate:"req_if_enabled,dive,strict_url"` // Must have at least one reachable RPC URL
 	ChainID int      `koanf:"chainId" yaml:"chainId" json:"chainId,omitempty" validate:"non_zero"`              // Must be non-zero
 	Enabled bool     `koanf:"enabled" yaml:"enabled" json:"enabled,omitempty"`                                  // Defaults to false if not specified
+	// BatchSize, when set, replaces the scraper's batchSize for this chain; nil means not set.
+	BatchSize *int `koanf:"batchSize,omitempty" yaml:"batchSize,omitempty" json:"batchSize,omitempty"`
 }
 
 func NewChain(chain string, chainId int) Chain {

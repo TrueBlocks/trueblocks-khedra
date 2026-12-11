@@ -94,6 +94,10 @@ func (ch Chain) validate(name string) error {
 		}
 	}
 
+	if ch.BatchSize != nil && (*ch.BatchSize < 50 || *ch.BatchSize > 10000) {
+		errs = append(errs, fmt.Sprintf("Chain[%s].BatchSize must be between 50 and 10000, got %d", name, *ch.BatchSize))
+	}
+
 	if len(errs) > 0 {
 		return newValidationError(errs)
 	}

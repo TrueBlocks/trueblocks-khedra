@@ -210,6 +210,9 @@ chains:
 {{- end }}
     enabled: {{ $value.Enabled }}
     chainId: {{ $value.ChainID }}
+{{- if $value.BatchSize }}
+    batchSize: {{ $value.BatchSize }}
+{{- end }}
 {{- end }}
 
 services:
