@@ -55,7 +55,7 @@ func (sf *ServiceFactory) createScraperService(svc types.Service) *services.Scra
 	chains := strings.Split(strings.ReplaceAll(sf.config.EnabledChains(), " ", ""), ",")
 	scraperSvc := services.NewScrapeService(
 		sf.logger.GetLogger(),
-		"all",
+		scraperInitMode(sf.config.General),
 		chains,
 		sf.config.Services["scraper"].Sleep,
 		sf.config.Services["scraper"].BatchSize,
@@ -64,6 +64,19 @@ func (sf *ServiceFactory) createScraperService(svc types.Service) *services.Scra
 		scraperSvc.Pause()
 	}
 	return scraperSvc
+}
+
+// scraperInitMode turns the configured strategy and detail into the scraper's
+// init mode: "scratch" downloads nothing and builds the index from block zero;
+// "download" fetches the published blooms, plus the chunks when detail is "index".
+func scraperInitMode(g types.General) string {
+	if g.Strategy == "scratch" {
+		return "none"
+	}
+	if g.Detail == "bloom" {
+		return "blooms"
+	}
+	return "all"
 }
 
 // createMonitorService creates and configures the monitor service
