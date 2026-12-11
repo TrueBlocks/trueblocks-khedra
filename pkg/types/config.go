@@ -220,6 +220,9 @@ services:
     port: {{ $value.Port }}
     sleep: {{ $value.Sleep }}
     batchSize: {{ $value.BatchSize }}
+{{- if $value.Path }}
+    path: "{{ $value.Path }}"
+{{- end }}
 {{- end }}
 
 logging:

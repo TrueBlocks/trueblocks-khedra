@@ -3,6 +3,8 @@ package types
 import (
 	"fmt"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -112,6 +114,11 @@ func (s Service) validate() error {
 	case "api", "ipfs":
 		if s.Port < 1024 || s.Port > 65535 {
 			errs = append(errs, fmt.Sprintf("Service[%s].Port must be between 1024 and 65535, got %d", s.Name, s.Port))
+		}
+		if s.Name == "ipfs" && s.Path != "" {
+			if _, err := os.Stat(filepath.Join(s.Path, "config")); err != nil {
+				errs = append(errs, fmt.Sprintf("Service[ipfs].Path %q has no IPFS config file", s.Path))
+			}
 		}
 
 	case "scraper", "monitor":

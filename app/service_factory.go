@@ -95,5 +95,5 @@ func (sf *ServiceFactory) createApiService() *services.ApiService {
 
 // createIpfsService creates the IPFS service
 func (sf *ServiceFactory) createIpfsService() *services.IpfsService {
-	return services.NewIpfsService(sf.logger.GetLogger())
+	return services.NewIpfsService(sf.logger.GetLogger(), sf.config.Services["ipfs"].Path)
 }

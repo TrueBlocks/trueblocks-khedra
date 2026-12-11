@@ -10,6 +10,7 @@ type Service struct {
 	Port      int    `koanf:"port,omitempty" yaml:"port,omitempty" json:"port,omitempty" validate:"service_field"`
 	Sleep     int    `koanf:"sleep,omitempty" yaml:"sleep,omitempty" json:"sleep,omitempty" validate:"service_field"`
 	BatchSize int    `koanf:"batchSize,omitempty" yaml:"batchSize,omitempty" json:"batchSize,omitempty" validate:"service_field"`
+	Path      string `koanf:"path,omitempty" yaml:"path,omitempty" json:"path,omitempty"`
 }
 
 func NewService(serviceType string) Service {

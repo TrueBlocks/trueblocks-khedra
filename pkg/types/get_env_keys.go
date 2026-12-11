@@ -30,6 +30,9 @@ func getEnvironmentKeys(inputStruct interface{}, kt KeyType) []string {
 			"_IPFS_SLEEP",
 			"_MONITOR_PORT",
 			"_SCRAPER_PORT",
+			"_API_PATH",
+			"_MONITOR_PATH",
+			"_SCRAPER_PATH",
 		}
 		for _, filter := range filters {
 			if strings.HasSuffix(key, filter) {

@@ -43,6 +43,7 @@ const (
 	ServiceKeyPort      = "port"
 	ServiceKeySleep     = "sleep"
 	ServiceKeyBatchSize = "batchsize"
+	ServiceKeyPath      = "path"
 )
 
 func ApplyEnv(keys []string, receiver *Config) error {
@@ -142,6 +143,10 @@ func applyEnv(keys []string, receiver *Config) error {
 				return err
 			}
 			service.BatchSize = batchSize
+			return nil
+		},
+		ServiceKeyPath: func(service *Service, value string) error {
+			service.Path = value
 			return nil
 		},
 	}

@@ -33,6 +33,7 @@ func TestGetEnvironmentKeys(t *testing.T) {
 			"TB_KHEDRA_SERVICES_API_PORT",
 			"TB_KHEDRA_SERVICES_IPFS_ENABLED",
 			"TB_KHEDRA_SERVICES_IPFS_PORT",
+			"TB_KHEDRA_SERVICES_IPFS_PATH",
 			"TB_KHEDRA_SERVICES_MONITOR_BATCHSIZE",
 			"TB_KHEDRA_SERVICES_MONITOR_ENABLED",
 			"TB_KHEDRA_SERVICES_MONITOR_SLEEP",
@@ -64,7 +65,7 @@ func TestGetEnvironmentKeys(t *testing.T) {
 	t.Run("SkipList", func(t *testing.T) {
 		cfg := NewConfig()
 		keys := getEnvironmentKeys(cfg, InStruct)
-		skipSuffixes := []string{"_NAME", "_API_BATCHSIZE", "_API_SLEEP", "_IPFS_BATCHSIZE", "_IPFS_SLEEP", "_MONITOR_PORT", "_SCRAPER_PORT"}
+		skipSuffixes := []string{"_NAME", "_API_BATCHSIZE", "_API_SLEEP", "_IPFS_BATCHSIZE", "_IPFS_SLEEP", "_MONITOR_PORT", "_SCRAPER_PORT", "_API_PATH", "_MONITOR_PATH", "_SCRAPER_PATH"}
 		for _, k := range keys {
 			for _, suf := range skipSuffixes {
 				if len(k) >= len(suf) && k[len(k)-len(suf):] == suf {
