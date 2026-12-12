@@ -83,6 +83,18 @@ func initCli(k *KhedraApp) *cli.App {
 				OnUsageError: onUsageError,
 			},
 			{
+				Name:         "rescrape",
+				Usage:        "Rebuilds the finalized chunks containing the given blocks (khedra must be stopped)",
+				ArgsUsage:    "<block,block,...>",
+				OnUsageError: onUsageError,
+				Flags: []cli.Flag{
+					&cli.StringFlag{Name: "chain", Value: "mainnet", Usage: "the chain whose chunks to rebuild"},
+				},
+				Action: func(c *cli.Context) error {
+					return k.rescrapeAction(c)
+				},
+			},
+			{
 				Name:         "pause",
 				Usage:        "Pause the given service (one of scraper, monitor, all)",
 				OnUsageError: onUsageError,

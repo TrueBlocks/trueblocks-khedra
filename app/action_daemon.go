@@ -19,6 +19,24 @@ import (
 	"github.com/TrueBlocks/trueblocks-khedra/v6/pkg/types"
 )
 
+// setChifraEnv points chifra at khedra's config folder, index, cache, and each enabled chain's RPC.
+// It returns the config folder.
+func (k *KhedraApp) setChifraEnv() string {
+	rootFolder := config.PathToRootConfig()
+
+	os.Setenv("XDG_CONFIG_HOME", rootFolder)
+	os.Setenv("TB_SETTINGS_DEFAULTCHAIN", "mainnet")
+	os.Setenv("TB_SETTINGS_INDEXPATH", k.config.IndexPath())
+	os.Setenv("TB_SETTINGS_CACHEPATH", k.config.CachePath())
+	for key, ch := range k.config.Chains {
+		if ch.Enabled {
+			envKey := "TB_CHAINS_" + strings.ToUpper(key) + "_RPCPROVIDER"
+			os.Setenv(envKey, ch.RPCs[0])
+		}
+	}
+	return rootFolder
+}
+
 func (k *KhedraApp) daemonAction(c *cli.Context) error {
 	defer func() {
 		// cleanup the control file on exit
@@ -72,18 +90,7 @@ func (k *KhedraApp) daemonAction(c *cli.Context) error {
 	k.logger.Info("Paths:", "indexPath", k.config.IndexPath())
 	k.logger.Info("", "cachePath", k.config.CachePath())
 
-	rootFolder := config.PathToRootConfig()
-
-	os.Setenv("XDG_CONFIG_HOME", rootFolder)
-	os.Setenv("TB_SETTINGS_DEFAULTCHAIN", "mainnet")
-	os.Setenv("TB_SETTINGS_INDEXPATH", k.config.IndexPath())
-	os.Setenv("TB_SETTINGS_CACHEPATH", k.config.CachePath())
-	for key, ch := range k.config.Chains {
-		if ch.Enabled {
-			envKey := "TB_CHAINS_" + strings.ToUpper(key) + "_RPCPROVIDER"
-			os.Setenv(envKey, ch.RPCs[0])
-		}
-	}
+	rootFolder := k.setChifraEnv()
 
 	for _, env := range os.Environ() {
 		if (strings.HasPrefix(env, "TB_") || strings.HasPrefix(env, "XDG_")) && strings.Contains(env, "=") {
