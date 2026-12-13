@@ -84,7 +84,7 @@ func initCli(k *KhedraApp) *cli.App {
 			},
 			{
 				Name:         "rescrape",
-				Usage:        "Rebuilds the finalized chunks containing the given blocks (khedra must be stopped)",
+				Usage:        "Rebuilds the chunks containing the given blocks, or builds a missing one (khedra must be stopped)",
 				ArgsUsage:    "<block,block,...>",
 				OnUsageError: onUsageError,
 				Flags: []cli.Flag{

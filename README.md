@@ -80,6 +80,16 @@ khedra unpause all
 **Pausable Services**: `scraper`, `monitor`  
 **Always-On Services**: `control`, `api`, `ipfs`
 
+### Rebuilding Chunks
+
+With khedra stopped, `rescrape` rebuilds index chunks from the node:
+
+```bash
+khedra rescrape --chain gnosis 14019803,14061591
+```
+
+Each block names a chunk. A block inside an existing finalized chunk rebuilds that chunk in place; the new chunk and its bloom replace the old ones only if the rebuilt chunk ends at the same block. A block that no chunk contains (a gap left by removed chunks) builds the next chunk after the chunk before it, stopping where the scraper would cut it; it fails if that chunk would run into the next existing chunk. Blocks are handled in order, so a list can refill a gap one chunk at a time. If a local manifest lists a replaced chunk, its hashes are set to a placeholder until the chunk is re-published.
+
 ### REST API Control
 
 Service management via HTTP (Control Service on port 8338 or an available value):
