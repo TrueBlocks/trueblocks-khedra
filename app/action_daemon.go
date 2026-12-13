@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -43,7 +44,6 @@ func (k *KhedraApp) daemonAction(c *cli.Context) error {
 		_ = os.Remove(control.Path())
 	}()
 
-	_ = c // linter
 	// Ensure logger is initialized for first-run case
 	if k.logger == nil {
 		k.logger = types.NewLogger(types.Logging{Level: "info"})
@@ -67,6 +67,18 @@ func (k *KhedraApp) daemonAction(c *cli.Context) error {
 			return err
 		}
 		k.logger.Info("Starting khedra daemon...config loaded...")
+	}
+
+	if spec := c.String("stop-at"); spec != "" {
+		chain, block, err := parseStopAt(spec)
+		if err != nil {
+			return err
+		}
+		if ch, ok := k.config.Chains[chain]; !ok || !ch.Enabled {
+			return fmt.Errorf("--stop-at: chain %s is not enabled in khedra's config", chain)
+		}
+		k.stopAtChain, k.stopAtBlock = chain, block
+		k.logger.Info("Scraping will stop", "chain", chain, "atBlock", block)
 	}
 
 	if err := k.handleWaitForNode(); err != nil {
@@ -591,4 +603,17 @@ func downloadAndStore(url, filename string, dur time.Duration) ([]byte, error) {
 	_ = file.Touch(filename)
 
 	return prettyData, nil
+}
+
+// parseStopAt splits daemon --stop-at's <chain>:<block>.
+func parseStopAt(spec string) (string, uint64, error) {
+	chain, blockStr, ok := strings.Cut(spec, ":")
+	if !ok || chain == "" {
+		return "", 0, fmt.Errorf("--stop-at takes <chain>:<block>, not %q", spec)
+	}
+	block, err := strconv.ParseUint(blockStr, 10, 64)
+	if err != nil || block == 0 {
+		return "", 0, fmt.Errorf("--stop-at: %q is not a block number", blockStr)
+	}
+	return chain, block, nil
 }

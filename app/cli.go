@@ -34,8 +34,15 @@ func initCli(k *KhedraApp) *cli.App {
 				Name:         "daemon",
 				Usage:        "Runs Khedra's services",
 				OnUsageError: onUsageError,
+				Flags: []cli.Flag{
+					&cli.StringFlag{Name: "stop-at", Usage: "stop scraping a chain once it has indexed this block (<chain>:<block>)"},
+				},
 				Action: func(c *cli.Context) error {
-					if err := validateArgs(1, 1); err != nil {
+					nArgs := 1
+					if c.IsSet("stop-at") {
+						nArgs = 3
+					}
+					if err := validateArgs(1, nArgs); err != nil {
 						return err
 					}
 					return k.daemonAction(c)

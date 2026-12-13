@@ -35,55 +35,56 @@ Yes, IPFS integration is optional and can be enabled or disabled using the `--ip
 ## Index
 
 - Address Monitoring:
-  - Implementation: [`app/action_daemon.go`](/Users/jrush/Development/trueblocks-core/khedra/app/action_daemon.go) (Monitor service initialization and `MonitorsOptions` struct)
+  - Implementation: `app/service_factory.go` (Monitor service creation)
 
 - API Access:
-  - Implementation: [`app/action_daemon.go`](/Users/jrush/Development/trueblocks-core/khedra/app/action_daemon.go) (API service initialization)
+  - Implementation: `app/service_factory.go` (API service creation)
 
 - Blockchain Indexing:
-  - Implementation: [`app/action_daemon.go`](/Users/jrush/Development/trueblocks-core/khedra/app/action_daemon.go) (Scraper service initialization)
+  - Implementation: `app/service_factory.go` (Scraper service creation)
 
 - Chains Configuration:
   - Implementation: 
-    - [`app/action_init_chains.go`](/Users/jrush/Development/trueblocks-core/khedra/app/action_init_chains.go) (Chain wizard implementation)
-    - [`pkg/types/chain.go`](/Users/jrush/Development/trueblocks-core/khedra/pkg/types/chain.go) (Chain struct definition and validation)
+    - `app/templates/chains.html` (Chains page of the setup wizard)
+    - `pkg/types/chain.go` (Chain struct definition and validation)
 
 - Configuration Management:
   - Implementation: 
-    - [`app/config.go`](/Users/jrush/Development/trueblocks-core/khedra/app/config.go) (Configuration loading and initialization)
-    - [`app/action_config_show.go`](/Users/jrush/Development/trueblocks-core/khedra/app/action_config_show.go) (Show config command)
-    - [`app/action_config_edit.go`](/Users/jrush/Development/trueblocks-core/khedra/app/action_config_edit.go) (Edit config command)
+    - `app/config.go` (Configuration loading and initialization)
+    - `app/action_config_show.go` (Show config command)
+    - `app/action_config_edit.go` (Edit config command)
 
 - Glossary: Chapter 7, Section "Glossary of Terms"
 - IPFS Integration:
   - Implementation: 
-    - [`app/action_daemon.go`](/Users/jrush/Development/trueblocks-core/khedra/app/action_daemon.go) (IPFS service initialization)
-    - [`pkg/types/service.go`](/Users/jrush/Development/trueblocks-core/khedra/pkg/types/service.go) (IPFS service definition)
+    - `app/service_factory.go` (IPFS service creation)
+    - `pkg/types/service.go` (IPFS service definition)
 
 - Logging and Debugging:
   - Implementation: 
-    - [`app/action_init_logging.go`](/Users/jrush/Development/trueblocks-core/khedra/app/action_init_logging.go) (Logging configuration)
-    - [`pkg/types/general.go`](/Users/jrush/Development/trueblocks-core/khedra/pkg/types/general.go) (Logging struct definition)
+    - `app/templates/logging.html` (Logging page of the setup wizard)
+    - `pkg/types/logging.go` (Logging struct definition)
 
 - RPC Endpoints:
   - Implementation: 
-    - [`pkg/validate/try_connect.go`](/Users/jrush/Development/trueblocks-core/khedra/pkg/validate/try_connect.go) (RPC connection validation)
-    - [`app/has_valid_rpc.go`](/Users/jrush/Development/trueblocks-core/khedra/app/has_valid_rpc.go) (RPC validation logic)
+    - `pkg/types/validate_try_connect.go` (RPC connection validation)
+    - `app/has_valid_rpc.go` (RPC validation logic)
 
 - Service Configuration:
   - Implementation: 
-    - [`app/action_init_services.go`](/Users/jrush/Development/trueblocks-core/khedra/app/action_init_services.go) (Services wizard implementation)
-    - [`pkg/types/service.go`](/Users/jrush/Development/trueblocks-core/khedra/pkg/types/service.go) (Service struct definition and validation)
+    - `app/templates/services.html` (Services page of the setup wizard)
+    - `pkg/types/service.go` (Service struct definition and validation)
 
 - Troubleshooting:
   - Implementation: Error handling throughout the codebase, especially in:
-    - [`app/action_daemon.go`](/Users/jrush/Development/trueblocks-core/khedra/app/action_daemon.go) (Service error handling)
-    - [`app/config.go`](/Users/jrush/Development/trueblocks-core/khedra/app/config.go) (Configuration error handling)
+    - `app/action_daemon.go` (Service error handling)
+    - `app/config.go` (Configuration error handling)
 
 - Wizard Interface:
   - Implementation: 
-    - [`pkg/wizard/`](/Users/jrush/Development/trueblocks-core/khedra/pkg/wizard/) directory (Wizard framework)
-    - [`app/action_init.go`](/Users/jrush/Development/trueblocks-core/khedra/app/action_init.go) (Wizard initialization)
+    - `app/templates/` directory (setup wizard pages)
+    - `app/control.go` (serves the setup wizard)
+    - `pkg/install/` directory (drafts, validation, RPC probes)
 
 
 ---

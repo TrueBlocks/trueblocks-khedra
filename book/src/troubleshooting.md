@@ -109,7 +109,7 @@ chifra status --verbose
    khedra config show | grep -A5 services
    
    # Check which services are actually running
-   curl http://localhost:8338/is-paused
+   curl http://localhost:8338/isPaused
    ```
 
 2. **Service Not Pausable:**
@@ -383,18 +383,18 @@ The maintenance and troubleshooting procedures described in this document are im
 
 ### Service Management
 
-- **Service Lifecycle Management**: [`app/action_daemon.go`](/Users/jrush/Development/trueblocks-core/khedra/app/action_daemon.go) - Contains the core service management code that starts, stops, and monitors services
+- **Service Lifecycle Management**: `app/action_daemon.go` and `app/service_factory.go` - Start the daemon and create its services; the SDK's service manager starts, stops, and monitors them
 - **Service Health Checks**: Service status monitoring is implemented in the daemon action function
 
 ### RPC Connection Management
 
-- **RPC Endpoint Testing**: [`pkg/validate/try_connect.go`](/Users/jrush/Development/trueblocks-core/khedra/pkg/validate/try_connect.go) - Contains the `TestRpcEndpoint` function used to verify endpoints are functioning correctly
-- **RPC Validation**: [`app/has_valid_rpc.go`](/Users/jrush/Development/trueblocks-core/khedra/app/has_valid_rpc.go) - Implements validation logic for RPC endpoints
+- **RPC Endpoint Testing**: `pkg/types/validate_try_connect.go` - Contains the `TestRpcEndpoint` function used to verify endpoints are functioning correctly
+- **RPC Validation**: `app/has_valid_rpc.go` - Implements validation logic for RPC endpoints
 
 ### Logging System
 
-- **Log Configuration**: Defined in the `Logging` struct in [`pkg/types/general.go`](/Users/jrush/Development/trueblocks-core/khedra/pkg/types/general.go) which handles log rotation and management
-- **Logger Implementation**: Custom logger in [`pkg/types/custom_logger.go`](/Users/jrush/Development/trueblocks-core/khedra/pkg/types/custom_logger.go) that provides structured logging capabilities
+- **Log Configuration**: Defined in the `Logging` struct in `pkg/types/logging.go` which handles log rotation and management
+- **Logger Implementation**: Custom logger in `pkg/types/logging.go` that provides structured logging capabilities
 
 ### Error Recovery
 

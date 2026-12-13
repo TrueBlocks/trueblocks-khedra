@@ -4,22 +4,22 @@
 
 Get Khedra running in 3 simple steps:
 
-### 1. Initialize Khedra
+### 1. Configure Khedra
 
-Run the configuration wizard to set up your blockchain connections and services:
+The first time you start the daemon, before khedra is configured, it opens a configuration wizard in your browser:
 
 ```bash
-khedra init
+khedra daemon
 ```
 
-This interactive wizard will guide you through:
+The wizard will guide you through:
 - Setting up blockchain RPC connections (Ethereum, Polygon, etc.)
 - Configuring which services to enable (scraper, monitor, API, IPFS)
 - Setting up logging and data storage paths
 
 ### 2. Start Khedra
 
-Start all configured services:
+Once configured, the same command starts all configured services:
 
 ```bash
 khedra daemon
@@ -99,10 +99,10 @@ You may use environment variables to override specific options. This document ou
 
 3. **Use the Wizard**:
 
-    You may also use the **khedra** wizard to create a configuration file. The wizard will prompt you for the required information and generate a `config.yaml` file.
+    You may also use the **khedra** wizard to create a configuration file. The first time you run the daemon without a configuration, it opens the wizard in your browser, prompts you for the required information, and writes the `config.yaml` file.
   
     ```bash
-    ./khedra init
+    ./khedra daemon
     ```
 
 4. **Location of the configuration file**:

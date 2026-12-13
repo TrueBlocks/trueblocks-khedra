@@ -19,6 +19,8 @@ type KhedraApp struct {
 	logger         *types.CustomLogger
 	controlSvc     *services.ControlService
 	serviceManager *services.ServiceManager
+	stopAtChain    string // with stopAtBlock, from daemon --stop-at
+	stopAtBlock    uint64
 }
 
 // RestartAllServices restarts all services except the control service directly via service manager.

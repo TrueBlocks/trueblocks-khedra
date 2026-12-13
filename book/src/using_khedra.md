@@ -28,15 +28,15 @@ GLOBAL OPTIONS:
 
 ## Getting Started
 
-### 1. Initialize Configuration
+### 1. Configure
 
-Set up Khedra's configuration interactively:
+The first time you run the daemon, before khedra is configured, it opens the setup wizard in your browser:
 
 ```bash
-khedra init
+khedra daemon
 ```
 
-The initialization wizard configures:
+The wizard configures:
 - **General Settings**: Data directories, logging preferences
 - **Chain Configuration**: RPC endpoints for blockchain networks
 - **Service Settings**: Which services to enable (scraper, monitor, API, IPFS)
@@ -147,7 +147,7 @@ curl "http://localhost:8338/unpause?name=all"
 ### Initial Setup
 
 1. **Install**: Build or install Khedra binary
-2. **Initialize**: Run `khedra init` to configure
+2. **Configure**: Run `khedra daemon`; the first time, it opens the setup wizard
 3. **Start**: Run `khedra daemon` to begin indexing
 4. **Monitor**: Use pause/unpause for operational control
 
@@ -200,7 +200,7 @@ TB_KHEDRA_LOGGING_LEVEL=debug khedra daemon
 
 ### Common Issues
 
-**Configuration not found**: Run `khedra init` to create initial configuration
+**Configuration not found**: Run `khedra daemon`; without a configuration it opens the setup wizard to create one
 
 **Port conflicts**: Control service picks first free port from 8338 → 8335
 
@@ -212,8 +212,8 @@ TB_KHEDRA_LOGGING_LEVEL=debug khedra daemon
 
 ```bash
 # Command-specific help
-khedra init --help
 khedra daemon --help
+khedra rescrape --help
 khedra pause --help
 
 # General help

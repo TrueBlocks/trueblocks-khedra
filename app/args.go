@@ -82,6 +82,7 @@ func cleanArgs() []string {
 // Returns an error if the counts are incorrect or if any unknown commands are found.
 func validateArgs(expectedCmdCount, expectedArgCount int) error {
 	_, _, cleanedArgs, cmdCnt := parseArgsInternal()
+	cmdCnt -= countFlagValues(os.Args[1:], valueFlags())
 	unknown := getUnknownCmd()
 	if len(unknown) > 0 {
 		return fmt.Errorf("command '%s' not found", unknown)
@@ -111,8 +112,12 @@ func validateArgs(expectedCmdCount, expectedArgCount int) error {
 // string if all arguments are valid.
 func getUnknownCmd() string {
 	validCommands, validFlags := extractCmdsAndFlags()
+	takesValue := valueFlags()
 	for i, arg := range os.Args {
 		if i > 0 {
+			if takesValue[os.Args[i-1]] && !strings.HasPrefix(arg, "-") {
+				continue // the value of the flag before it
+			}
 			isFlag := strings.HasPrefix(arg, "-")
 			if isFlag {
 				if !validFlags[arg] {
@@ -156,4 +161,33 @@ func extractCmdsAndFlags() (map[string]bool, map[string]bool) {
 	processCommands(tmpCli.Commands)
 	validCommands["help"] = true
 	return validCommands, validFlags
+}
+
+// valueFlags returns the flags that take a value (every flag but a boolean one).
+func valueFlags() map[string]bool {
+	ret := map[string]bool{}
+	var walk func(commands []*cli.Command)
+	walk = func(commands []*cli.Command) {
+		for _, cmd := range commands {
+			for _, flag := range cmd.Flags {
+				if _, isBool := flag.(*cli.BoolFlag); !isBool && len(flag.Names()) > 0 {
+					ret["--"+flag.Names()[0]] = true
+				}
+			}
+			walk(cmd.Subcommands)
+		}
+	}
+	walk(initCli(&KhedraApp{}).Commands)
+	return ret
+}
+
+// countFlagValues counts the arguments that are the values of the flags before them.
+func countFlagValues(args []string, takesValue map[string]bool) int {
+	n := 0
+	for i := 1; i < len(args); i++ {
+		if takesValue[args[i-1]] && !strings.HasPrefix(args[i], "-") {
+			n++
+		}
+	}
+	return n
 }

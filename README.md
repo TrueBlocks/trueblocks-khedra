@@ -31,28 +31,24 @@ See the [chifra book](https://chifra.trueblocks.io) for more information.
 
 ## Quick Start
 
-To initialize and start khedra (assumes $PATH is updated):
+To configure and start khedra (assumes $PATH is updated):
 
 ```bash
-# Initialize configuration
-khedra init # runs a web-based Wizard to configure khedra
-
-# Start services
-khedra daemon # runs the daemon to index/monitor chains (requires `init`)
+khedra daemon # runs the daemon to index/monitor chains
 ```
 
-> **Note:** If you run `khedra daemon` before initialization, you will be guided to open the browser-based setup wizard at `http://localhost:<control_port>`. Follow the instructions in your terminal to complete setup in your browser before services will start.
+> **Note:** The first time you run `khedra daemon`, before khedra is configured, it opens the browser-based setup wizard at `http://localhost:<control_port>`. Complete setup in your browser; the services start when you finish.
 
 ## Usage
 
 ### Basic Commands
 
 ```bash
-# Interactive configuration setup
-khedra init
-
-# Start all enabled services
+# Start all enabled services (the first run opens the setup wizard)
 khedra daemon
+
+# Stop scraping a chain once it has indexed a block
+khedra daemon --stop-at mainnet:2269848
 
 # View current configuration
 khedra config show
@@ -79,6 +75,10 @@ khedra unpause all
 
 **Pausable Services**: `scraper`, `monitor`  
 **Always-On Services**: `control`, `api`, `ipfs`
+
+### Stopping at a Block
+
+`khedra daemon --stop-at <chain>:<block>` stops scraping that chain once it has indexed the given block. Each round is shortened so the scraper does not pass the block; after it, the scraper skips that chain while the other chains and services keep running.
 
 ### Rebuilding Chunks
 
@@ -123,16 +123,13 @@ If the stored PID no longer corresponds to a running process, the file is regene
 
 ## Configuration
 
-Khedra uses YAML configuration managed through the `init` wizard or direct editing.
+Khedra uses a YAML configuration file, `~/.khedra/config.yaml`, written by the setup wizard or edited directly (`khedra config edit`).
 
 ### Environment Variables
 
-## Environment Variables
-
-- `TB_KHEDRA_INITONLY`: Set to `"true"` to skip starting services after initialization (useful for testing)
-- `TB_KHEDRA_SCRAPER_ENABLED`: Set to `"true"` to enable the scraper service (disabled by default)
+- `TB_KHEDRA_GENERAL_<FIELD>`, `TB_KHEDRA_LOGGING_<FIELD>`, `TB_KHEDRA_CHAINS_<CHAIN>_<FIELD>`, `TB_KHEDRA_SERVICES_<SERVICE>_<FIELD>`: override a value in the configuration file (for example, `TB_KHEDRA_SERVICES_SCRAPER_ENABLED=true`)
+- `TB_KHEDRA_WAIT_FOR_NODE`: a process name to wait for before the daemon starts; `TB_KHEDRA_WAIT_SECONDS` (default 30) is the delay after it appears
 - `KHEDRA_EMBED`: Set to `"1"` to disable browser auto-opening during setup
-- `XDG_CONFIG_HOME`: Override config directory location
 
 ### Configuration Sections
 
@@ -173,10 +170,7 @@ Once khedra is built and configured, you may use these commands:
 ### Basic Commands
 
 ```bash
-# Initialize khedra configuration
-khedra init
-
-# Start the daemon with all enabled services
+# Start the daemon with all enabled services (the first run opens the setup wizard)
 khedra daemon
 
 # View or edit configuration

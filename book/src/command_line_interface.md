@@ -1,10 +1,10 @@
 # Command-Line Interface
 
-Khedra provides a deliberately small command-line interface (CLI) focused on what actually exists today: initialization, daemon startup, configuration viewing/editing, and pausing / unpausing certain services.
+Khedra provides a deliberately small command-line interface (CLI): daemon startup (which runs the setup wizard the first time), configuration viewing and editing, pausing and unpausing services, and rebuilding index chunks.
 
 ## CLI Architecture
 
-The CLI is built using the `urfave/cli` library. There are no hidden subcommands beyond those listed below, and no status / metrics / restart commands at present.
+The CLI is built using the `urfave/cli` library. Beyond the commands listed below there is only a hidden `version` command (the same as `--version`). There are no status, metrics, or restart commands; the Control Service API below reports status and restarts services.
 
 ### Design Principles
 
@@ -19,25 +19,22 @@ Khedra implements these core commands (current implementation):
 
 ### Essential Commands
 
-#### `khedra init`
-Initialize Khedra configuration interactively.
-
-```bash
-khedra init
-```
-
-Launches an interactive wizard that configures:
-- General settings (data directories, logging)
-- Chain configurations (RPC endpoints, indexing preferences)
-- Service settings (which services to enable)
-- Service ports (API, control, IPFS services)
-
 #### `khedra daemon`
 Start Khedra daemon with all configured services.
 
 ```bash
 khedra daemon
+khedra daemon --stop-at mainnet:2269848
 ```
+
+The first time you run it, before khedra is configured, the daemon starts the browser-based setup wizard (see [Installation Wizard](wizard.md)) and starts the other services once the wizard finishes. It configures:
+- General settings (data directories, logging)
+- Chain configurations (RPC endpoints, indexing preferences)
+- Service settings (which services to enable)
+- Service ports (API, control, IPFS services)
+
+**Options**:
+- `--stop-at <chain>:<block>`: stop scraping that chain once it has indexed the given block. Each round is shortened so the scraper does not pass the block; after it, the scraper skips that chain. The other chains and services keep running. The chain must be enabled.
 
 Starts enabled services in a simple order: Control first, then the remaining enabled services in whatever order the configuration map iteration yields (not guaranteed / currently unordered). Services:
 - **Scraper** (pausable)
@@ -96,9 +93,25 @@ khedra unpause all
 
 Same service support as pause command. A service must be paused to unpause it. Only `scraper` and `monitor` are recognized plus the alias `all`.
 
+#### `khedra rescrape <block,block,...>`
+Rebuild index chunks from the node. Khedra must be stopped; the command fails if the daemon is running.
+
+```bash
+khedra rescrape --chain gnosis 14019803,14061591,14107550,14155364
+```
+
+Each block, in a comma separated list with no spaces, names a chunk:
+- A block inside an existing finalized chunk rebuilds that chunk in a temporary folder. The new chunk and its bloom replace the old ones only if the rebuilt chunk ends at the same block; otherwise that chunk fails and is left alone.
+- A block that no chunk contains (a gap left by removed chunks) builds the next chunk after the chunk before it, stopping where the scraper would cut it. It fails if that chunk would run into the next existing chunk.
+
+Blocks are handled in order, so one list can refill a gap a chunk at a time. Blocks past the last finalized block, and block 0, are refused. If a local manifest lists a replaced chunk, its hashes are set to a placeholder until the chunk is re-published.
+
+**Options**:
+- `--chain <name>`: the chain whose chunks to rebuild (default `mainnet`); it must be enabled.
+
 ### Control Service API
 
-Pause/unpause operations are available via a minimal HTTP interface on the Control Service (first available of ports 8338, 8337, 8336, 8335). Mutating operations use HTTP GET.
+Status, pause, unpause, and restart operations are available via a minimal HTTP interface on the Control Service (first available of ports 8338, 8337, 8336, 8335). Every endpoint accepts any HTTP method; the examples use GET.
 
 #### Status Queries
 ```bash
@@ -108,6 +121,9 @@ curl "http://localhost:8338/isPaused"
 # Check specific service
 curl "http://localhost:8338/isPaused?name=scraper"
 curl "http://localhost:8338/isPaused?name=monitor"
+
+# /status is the same as /isPaused
+curl "http://localhost:8338/status"
 ```
 
 #### Pause Operations (implemented as HTTP GET)
@@ -130,6 +146,15 @@ curl "http://localhost:8338/unpause?name=monitor"
 # Unpause all services
 curl "http://localhost:8338/unpause?name=all"
 curl "http://localhost:8338/unpause"   # alternative
+```
+
+#### Restart Operations
+```bash
+# Restart a specific service
+curl "http://localhost:8338/restart?name=scraper"
+
+# Restart all services (the default)
+curl "http://localhost:8338/restart?name=all"
 ```
 
 #### API Responses
@@ -163,10 +188,7 @@ Invalid service names return an error JSON body with 400.
 ### Complete Startup Workflow
 
 ```bash
-# 1. Initialize configuration (first time only)
-khedra init
-
-# 2. Start daemon
+# Start the daemon; the first time, it opens the setup wizard in your browser
 khedra daemon
 ```
 
@@ -208,6 +230,7 @@ khedra daemon
 - `TB_KHEDRA_WAIT_FOR_NODE` (optional): process name to block on before starting
 - `TB_KHEDRA_WAIT_SECONDS` (default 30 if waiting): post-detect delay
 - `TB_KHEDRA_LOGGING_LEVEL`: one of `debug|info|warn|error`
+- `KHEDRA_EMBED`: set to `1` to keep the first-run wizard from opening a browser
 - `EDITOR`: used by `khedra config edit`
 
 ## Error Handling
