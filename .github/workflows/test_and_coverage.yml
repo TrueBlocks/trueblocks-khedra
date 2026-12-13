@@ -16,21 +16,10 @@ jobs:
       # Checkout the repository Go Version
       - name: Checkout code
         uses: actions/checkout@v3
-      - name: Install Go 1.25.1
-        run: |
-          ARCH=$(uname -m)
-          if [ "$ARCH" = "x86_64" ]; then
-            ARCH="amd64"
-          elif [ "$ARCH" = "aarch64" ]; then
-            ARCH="arm64"
-          else
-            echo "Unsupported architecture: $ARCH"
-            exit 1
-          fi
-          curl -LO https://golang.org/dl/go1.25.1.linux-$ARCH.tar.gz
-          sudo tar -C /usr/local -xzf go1.25.1.linux-$ARCH.tar.gz
-          export PATH=$PATH:/usr/local/go/bin
-          go version
+      - name: Install Go (the version go.mod names)
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
       # Run go mod tidy
       - name: Ensure Dependencies are Updated
         run: go mod tidy
