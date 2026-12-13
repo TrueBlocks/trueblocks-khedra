@@ -9,10 +9,9 @@ import (
 
 // ServiceFactory creates and configures services based on configuration
 type ServiceFactory struct {
-	config      *types.Config
-	logger      *types.CustomLogger
-	stopAtChain string
-	stopAtBlock uint64
+	config *types.Config
+	logger *types.CustomLogger
+	stopAt map[string]uint64
 }
 
 // NewServiceFactory creates a new service factory
@@ -67,8 +66,8 @@ func (sf *ServiceFactory) createScraperService(svc types.Service) *services.Scra
 			scraperSvc.SetChainBlockCnt(chain, *ch.BatchSize)
 		}
 	}
-	if sf.stopAtChain != "" {
-		scraperSvc.SetChainStopAt(sf.stopAtChain, sf.stopAtBlock)
+	for chain, block := range sf.stopAt {
+		scraperSvc.SetChainStopAt(chain, block)
 	}
 	if !svc.Enabled {
 		scraperSvc.Pause()

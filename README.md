@@ -47,8 +47,8 @@ khedra daemon # runs the daemon to index/monitor chains
 # Start all enabled services (the first run opens the setup wizard)
 khedra daemon
 
-# Stop scraping a chain once it has indexed a block
-khedra daemon --stop-at mainnet:2269848
+# Stop scraping chains once each has indexed its block
+khedra daemon --stop-at mainnet:2269848,gnosis:16214414
 
 # View current configuration
 khedra config show
@@ -78,7 +78,7 @@ khedra unpause all
 
 ### Stopping at a Block
 
-`khedra daemon --stop-at <chain>:<block>` stops scraping that chain once it has indexed the given block. Each round is shortened so the scraper does not pass the block; after it, the scraper skips that chain while the other chains and services keep running.
+`khedra daemon --stop-at <chain>:<block>[,<chain>:<block>...]` stops scraping each listed chain once it has indexed its block. Each round is shortened so the scraper does not pass the block; after it, the scraper skips that chain while the other chains and services keep running. Each chain may appear once and must be enabled.
 
 ### Rebuilding Chunks
 

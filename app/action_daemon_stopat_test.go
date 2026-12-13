@@ -9,29 +9,38 @@ import (
 func TestParseStopAt(t *testing.T) {
 	tests := []struct {
 		spec    string
-		chain   string
-		block   uint64
+		want    map[string]uint64
 		wantErr string
 	}{
-		{"mainnet:2269848", "mainnet", 2269848, ""},
-		{"gnosis:1", "gnosis", 1, ""},
-		{"mainnet", "", 0, "takes <chain>:<block>"},
-		{":2269848", "", 0, "takes <chain>:<block>"},
-		{"mainnet:abc", "", 0, "not a block number"},
-		{"mainnet:0", "", 0, "not a block number"},
-		{"mainnet:", "", 0, "not a block number"},
+		{"mainnet:2269848", map[string]uint64{"mainnet": 2269848}, ""},
+		{"mainnet:2269848,gnosis:16214414", map[string]uint64{"mainnet": 2269848, "gnosis": 16214414}, ""},
+		{"mainnet", nil, "takes <chain>:<block>"},
+		{":2269848", nil, "takes <chain>:<block>"},
+		{"mainnet:2269848,", nil, "takes <chain>:<block>"},
+		{"mainnet:abc", nil, "not a block number"},
+		{"mainnet:0", nil, "not a block number"},
+		{"mainnet:", nil, "not a block number"},
+		{"mainnet:1,mainnet:2", nil, "more than once"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.spec, func(t *testing.T) {
-			chain, block, err := parseStopAt(tt.spec)
+			got, err := parseStopAt(tt.spec)
 			if tt.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 					t.Fatalf("err = %v, want it to contain %q", err, tt.wantErr)
 				}
 				return
 			}
-			if err != nil || chain != tt.chain || block != tt.block {
-				t.Errorf("parseStopAt(%q) = %q, %d, %v", tt.spec, chain, block, err)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(got) != len(tt.want) {
+				t.Fatalf("got %v, want %v", got, tt.want)
+			}
+			for chain, block := range tt.want {
+				if got[chain] != block {
+					t.Errorf("%s = %d, want %d", chain, got[chain], block)
+				}
 			}
 		})
 	}
@@ -41,7 +50,7 @@ func TestDaemonStopAtArgs(t *testing.T) {
 	saved := os.Args
 	defer func() { os.Args = saved }()
 
-	os.Args = []string{"khedra", "daemon", "--stop-at", "mainnet:2269848"}
+	os.Args = []string{"khedra", "daemon", "--stop-at", "mainnet:2269848,gnosis:16214414"}
 	if u := getUnknownCmd(); u != "" {
 		t.Errorf("unknown = %q, want none", u)
 	}

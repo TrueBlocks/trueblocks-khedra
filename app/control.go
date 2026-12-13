@@ -47,7 +47,7 @@ func (k *KhedraApp) initializeControlSvc() error {
 
 	// Create all services using factory
 	factory := NewServiceFactory(k.config, k.logger)
-	factory.stopAtChain, factory.stopAtBlock = k.stopAtChain, k.stopAtBlock
+	factory.stopAt = k.stopAt
 	activeServices := factory.CreateAllServices(k.controlSvc)
 
 	k.serviceManager = services.NewServiceManager(activeServices, k.logger.GetLogger())

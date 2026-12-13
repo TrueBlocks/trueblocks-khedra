@@ -24,7 +24,7 @@ Start Khedra daemon with all configured services.
 
 ```bash
 khedra daemon
-khedra daemon --stop-at mainnet:2269848
+khedra daemon --stop-at mainnet:2269848,gnosis:16214414
 ```
 
 The first time you run it, before khedra is configured, the daemon starts the browser-based setup wizard (see [Installation Wizard](wizard.md)) and starts the other services once the wizard finishes. It configures:
@@ -34,7 +34,7 @@ The first time you run it, before khedra is configured, the daemon starts the br
 - Service ports (API, control, IPFS services)
 
 **Options**:
-- `--stop-at <chain>:<block>`: stop scraping that chain once it has indexed the given block. Each round is shortened so the scraper does not pass the block; after it, the scraper skips that chain. The other chains and services keep running. The chain must be enabled.
+- `--stop-at <chain>:<block>[,<chain>:<block>...]`: stop scraping each listed chain once it has indexed its block. Each round is shortened so the scraper does not pass the block; after it, the scraper skips that chain. The other chains and services keep running. Each chain may appear once and must be enabled.
 
 Starts enabled services in a simple order: Control first, then the remaining enabled services in whatever order the configuration map iteration yields (not guaranteed / currently unordered). Services:
 - **Scraper** (pausable)

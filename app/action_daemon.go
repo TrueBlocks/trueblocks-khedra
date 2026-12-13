@@ -70,15 +70,17 @@ func (k *KhedraApp) daemonAction(c *cli.Context) error {
 	}
 
 	if spec := c.String("stop-at"); spec != "" {
-		chain, block, err := parseStopAt(spec)
+		stops, err := parseStopAt(spec)
 		if err != nil {
 			return err
 		}
-		if ch, ok := k.config.Chains[chain]; !ok || !ch.Enabled {
-			return fmt.Errorf("--stop-at: chain %s is not enabled in khedra's config", chain)
+		for chain, block := range stops {
+			if ch, ok := k.config.Chains[chain]; !ok || !ch.Enabled {
+				return fmt.Errorf("--stop-at: chain %s is not enabled in khedra's config", chain)
+			}
+			k.logger.Info("Scraping will stop", "chain", chain, "atBlock", block)
 		}
-		k.stopAtChain, k.stopAtBlock = chain, block
-		k.logger.Info("Scraping will stop", "chain", chain, "atBlock", block)
+		k.stopAt = stops
 	}
 
 	if err := k.handleWaitForNode(); err != nil {
@@ -605,15 +607,23 @@ func downloadAndStore(url, filename string, dur time.Duration) ([]byte, error) {
 	return prettyData, nil
 }
 
-// parseStopAt splits daemon --stop-at's <chain>:<block>.
-func parseStopAt(spec string) (string, uint64, error) {
-	chain, blockStr, ok := strings.Cut(spec, ":")
-	if !ok || chain == "" {
-		return "", 0, fmt.Errorf("--stop-at takes <chain>:<block>, not %q", spec)
+// parseStopAt splits daemon --stop-at's comma separated <chain>:<block> pairs into a
+// stop block per chain.
+func parseStopAt(spec string) (map[string]uint64, error) {
+	stops := map[string]uint64{}
+	for _, pair := range strings.Split(spec, ",") {
+		chain, blockStr, ok := strings.Cut(pair, ":")
+		if !ok || chain == "" {
+			return nil, fmt.Errorf("--stop-at takes <chain>:<block>[,<chain>:<block>...], not %q", spec)
+		}
+		block, err := strconv.ParseUint(blockStr, 10, 64)
+		if err != nil || block == 0 {
+			return nil, fmt.Errorf("--stop-at: %q is not a block number", blockStr)
+		}
+		if _, dup := stops[chain]; dup {
+			return nil, fmt.Errorf("--stop-at: chain %s is given more than once", chain)
+		}
+		stops[chain] = block
 	}
-	block, err := strconv.ParseUint(blockStr, 10, 64)
-	if err != nil || block == 0 {
-		return "", 0, fmt.Errorf("--stop-at: %q is not a block number", blockStr)
-	}
-	return chain, block, nil
+	return stops, nil
 }

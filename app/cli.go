@@ -35,7 +35,7 @@ func initCli(k *KhedraApp) *cli.App {
 				Usage:        "Runs Khedra's services",
 				OnUsageError: onUsageError,
 				Flags: []cli.Flag{
-					&cli.StringFlag{Name: "stop-at", Usage: "stop scraping a chain once it has indexed this block (<chain>:<block>)"},
+					&cli.StringFlag{Name: "stop-at", Usage: "stop scraping each chain once it has indexed its block (<chain>:<block>[,<chain>:<block>...])"},
 				},
 				Action: func(c *cli.Context) error {
 					nArgs := 1
