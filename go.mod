@@ -4,8 +4,8 @@ module github.com/TrueBlocks/trueblocks-khedra/v6
 go 1.26.10
 
 require (
-	github.com/TrueBlocks/trueblocks-chifra/v6 v6.7.1-0.20261212235251-c8d5120dea0b
-	github.com/TrueBlocks/trueblocks-sdk/v6 v6.7.1-0.20261213011431-c279ebfa7f76
+	github.com/TrueBlocks/trueblocks-chifra/v6 v6.9.0
+	github.com/TrueBlocks/trueblocks-sdk/v6 v6.9.0
 	github.com/alecthomas/assert/v2 v2.11.0
 	github.com/goccy/go-yaml v1.18.0
 	github.com/google/go-cmp v0.7.0
