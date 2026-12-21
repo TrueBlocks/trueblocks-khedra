@@ -4,8 +4,8 @@ module github.com/TrueBlocks/trueblocks-khedra/v6
 go 1.26.12
 
 require (
-	github.com/TrueBlocks/trueblocks-chifra/v6 v6.9.0
-	github.com/TrueBlocks/trueblocks-sdk/v6 v6.9.0
+	github.com/TrueBlocks/trueblocks-chifra/v6 v6.9.1
+	github.com/TrueBlocks/trueblocks-sdk/v6 v6.9.1
 	github.com/alecthomas/assert/v2 v2.11.0
 	github.com/goccy/go-yaml v1.19.2
 	github.com/google/go-cmp v0.7.0
@@ -53,7 +53,6 @@ require (
 	github.com/ipfs/boxo v0.43.0 // indirect
 	github.com/ipfs/go-cid v0.6.2 // indirect
 	github.com/ipfs/go-ipfs-api v0.7.0 // indirect
-	github.com/klauspost/compress v1.20.1 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.2 // indirect
 	github.com/knadh/koanf/maps v0.1.3 // indirect
 	github.com/libp2p/go-buffer-pool v0.1.0 // indirect
